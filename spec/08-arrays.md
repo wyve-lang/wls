@@ -4,9 +4,10 @@
 
 ## `Array` and `MutableArray`
 
-1. `Array<T> *` cannot be changed, and `MutableArray<T> *` can. `T` is a number, a struct, a text, or an array (8.11).
+1. `Array<T> *` cannot be changed once it has a name, and `MutableArray<T> *` can. `T` is a number, a struct, a text, or an array (8.11).
 2. `@[a, b]` is an `Array`. It stands where an array gets its name, after `in`, and as the argument of `addObject:`; elsewhere it needs a name first.
-   *Open.* A `MutableArray` begins as `[MutableArray array]` or as a copy, `[xs mutableCopy]`.
+   *Open.* A `MutableArray` begins as `[MutableArray array]`, which is empty, as `[MutableArray arrayWithLength:n]`, which has `n` zeros, or as a copy,
+   `[xs mutableCopy]`. One of texts or of arrays cannot begin with a length. *Open.*
 3. `xs[i]` is an element, `xs.count` says how many there are, also `length`. A subscript out of range stops the program (12.5).
 
 ```wyve body
@@ -25,13 +26,10 @@ Log(@"%zu %d", xs.count, days[1]);
 28 29 30 31 31 31 6 28
 ```
 
-```wyve body reject="error" differs="246"
+```wyve body reject="is an `Array`, which does not change"
 Array<int> *xs = @[1, 2];
 xs[0] = 3;
 ```
-
-The compilers do not refuse this yet ([#246](https://github.com/wyve-lang/wyve/issues/246)): so far only an `Array` that a method was passed is safe from
-it.
 
 4. To store a struct or a text copies it. What is changed later outside of the array is not changed in it.
 
