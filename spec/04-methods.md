@@ -68,8 +68,56 @@ int main(void) { return 0; }
 5. The receiver and the arguments are worked out from left to right, each once.
 6. Every parameter is a copy and can be changed in the method, but for a length in `@bounds` (chapter 14) and what is `const`. Arrays and
    dictionaries that can change are the caller's own (chapters 8 and 9).
-7. A method can return a number, a struct, a text, or an array of numbers. It
-   cannot return an array of structs or texts, a `MutableArray`, a dictionary or a block. *Open, but for blocks.*
+7. A method can return a number, a struct, a text, an array or a dictionary, but not a block. An array or a dictionary that is returned is
+   the caller's own: nothing that is done later to what it was made from shows in it, and the other way round.
+
+```wyve
+@interface Words
++ (Array<String *> *)longer:(UInteger)n in:(Array<String *> *)words;
++ (MutableDictionary<int> *)lengths:(Array<String *> *)words;
+@end
+@implementation Words
++ (Array<String *> *)longer:(UInteger)n in:(Array<String *> *)words {
+    MutableArray<String *> *found = [MutableArray array];
+    for (String *w in words) { if (w.length > n) { [found addObject:w]; } }
+    return found;
+}
++ (MutableDictionary<int> *)lengths:(Array<String *> *)words {
+    MutableDictionary<int> *d = [MutableDictionary dictionary];
+    for (String *w in words) { d[w] = (int)w.length; }
+    return d;
+}
+@end
+int main(void) {
+    Array<String *> *words = @[@"a", @"bb", @"ccc"];
+    for (String *w in [Words longer:1 in:words]) { Log(@"%@", w); }
+    Log(@"%lu %@ %d", [Words longer:0 in:words].count, [Words longer:1 in:words][0], [Words lengths:words][@"ccc"]);
+    return 0;
+}
+```
+
+```output
+bb
+ccc
+3 bb 3
+```
+
+   What an `Array` is returned as cannot be given to a `MutableArray`, but its `mutableCopy` can. A call that returns an array or a dictionary
+   cannot stand after `&&`, `||` or `?`, or in the condition of a loop. *Open.*
+
+```wyve reject="needs an array of its own"
+@interface T
++ (Array<String *> *)f;
+@end
+@implementation T
++ (Array<String *> *)f { return @[@"a"]; }
+@end
+int main(void) {
+    MutableArray<String *> *xs = [T f];
+    return 0;
+}
+```
+
 8. A method may call itself.
 
 ```wyve

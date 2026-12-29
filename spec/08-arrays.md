@@ -35,6 +35,27 @@ xs[0] = 3;
    array, so the last two stop the program if it is empty. `[xs containsObject:e]` says if there is an equal
    number or text. Structs cannot be looked for.
 
+   `[xs indexOfObject:e]` returns a `Result<UInteger> *`: the index of the first that is equal, or the error `NotFound`. There is no number that
+   stands for "not there".
+
+```wyve body
+Array<String *> *xs = @[@"a", @"b", @"b"];
+Result<UInteger> *at = [xs indexOfObject:@"b"];
+if (at.ok) { Log(@"%lu", at.value); }
+Log(@"%lu", [[xs indexOfObject:@"z"] valueOr:xs.count]);
+```
+
+```output
+1
+3
+```
+
+```wyve body reject="may have no value here"
+Array<int> *xs = @[1, 2];
+Result<UInteger> *at = [xs indexOfObject:2];
+Log(@"%lu", at.value);
+```
+
    `[xs insertObject:e atIndex:i]` puts `e` at `i`, and what was there and after it moves up by one; `i` can be `xs.count`.
    `[xs removeObjectAtIndex:i]` takes one out, and what comes after moves down. `[xs replaceObjectAtIndex:i withObject:e]` is `xs[i] = e`.
    `[xs removeObject:e]` takes out all that are equal to `e`, and `[xs exchangeObjectAtIndex:i withObjectAtIndex:j]` changes the places of two.
