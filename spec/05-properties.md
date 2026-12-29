@@ -223,3 +223,65 @@ int main(void) {
 ```output
 1 3 4 6
 ```
+
+16. A dictionary can be a property, of numbers, texts, or structs that have only numbers. It is empty at first. A copy of the struct has a
+    dictionary of its own. `p.d = e` copies what is in `e`, and so does `[p.d mutableCopy]`.
+
+```wyve
+@interface Team : Struct
+@property MutableDictionary<String *, int> *wins;
+@property Dictionary<String *, String *> *colours;
+@end
+@implementation Team
+@end
+int main(void) {
+    Team a = [Team new];
+    a.wins[@"Ann"] += 2;
+    Team b = a;
+    b.wins[@"Ann"] = 9;
+    b.wins[@"Bob"] = 1;
+    a.colours = @{@"Ann": @"red"};
+    for (String *who in b.wins.allKeys) { Log(@"%@ %d %d", who, a.wins[who], b.wins[who]); }
+    Log(@"%@ %lu %lu", a.colours[@"Ann"], a.wins.count, b.colours.count);
+    return 0;
+}
+```
+
+```output
+Ann 2 9
+Bob 0 1
+red 1 0
+```
+
+17. A `Dictionary` that is a property only gets another as a whole.
+
+```wyve reject="does not change"
+@interface Team : Struct
+@property Dictionary<String *, int> *wins;
+@end
+@implementation Team
+@end
+int main(void) {
+    Team a = [Team new];
+    a.wins[@"Ann"] = 1;
+    return 0;
+}
+```
+
+18. A dictionary that is a property is no argument, and has no other name without a copy. Structs with texts, arrays or structs in them cannot be
+    in an array or a dictionary that is a property, and an array of texts or of arrays cannot be a property. *Open.*
+
+```wyve reject="as an argument"
+@interface Team : Struct
+@property MutableDictionary<String *, int> *wins;
++ (UInteger)count:(MutableDictionary<String *, int> *)d;
+@end
+@implementation Team
++ (UInteger)count:(MutableDictionary<String *, int> *)d { return d.count; }
+@end
+int main(void) {
+    Team a = [Team new];
+    Log(@"%lu", [Team count:a.wins]);
+    return 0;
+}
+```
