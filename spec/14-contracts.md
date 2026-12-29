@@ -42,8 +42,8 @@ int main(void) { int xs[3]; UInteger n = 4; return [Sum of:xs count:n]; }
 int main(void) { return 0; }
 ```
 
-3. `@noalias` before the type of a parameter says that no other parameter shares memory with it. A call that breaks this is refused, or stops
-   the program. *clang cannot read this form. It is to become `float *restrict`.*
+3. `restrict` after the `*` of a parameter, as in C, says that no other parameter shares memory with it. In C that is a promise nobody looks at.
+   Here a call that breaks it is refused.
 4. `@vectorize(require)` says that the loop works on several elements at once. If it cannot, the program does not compile. `width:` and
    `interleave:` say on how many. The result is the same, bit for bit, as of one after the other.
 
@@ -52,10 +52,10 @@ int main(void) { return 0; }
 @effect(reads(x, y), writes(y))
 @bounds(x: n, y: n)
 @vectorize(require)
-+ (void)add:(@noalias const float *)x to:(@noalias float *)y count:(UInteger)n;
++ (void)add:(const float *restrict)x to:(float *restrict)y count:(UInteger)n;
 @end
 @implementation Mix
-+ (void)add:(@noalias const float *)x to:(@noalias float *)y count:(UInteger)n { for (UInteger i = 0; i < n; i++) { y[i] = x[i] + y[i]; } }
++ (void)add:(const float *restrict)x to:(float *restrict)y count:(UInteger)n { for (UInteger i = 0; i < n; i++) { y[i] = x[i] + y[i]; } }
 @end
 int main(void) { float x[] = {1, 2}; float y[] = {10, 20}; [Mix add:x to:y count:2]; Log(@"%.0f %.0f", y[0], y[1]); return 0; }
 ```
@@ -83,7 +83,7 @@ int main(void) { return 0; }
 | Contract | Says |
 |---|---|
 | `@limit(n: 256)` | `n` is at most 256 |
-| `@align(64)` | on a parameter: it begins at a multiple of 64 bytes |
+| `@align(x: 64)` | `x` begins at a multiple of 64 bytes. A call with one that does not stops the program |
 | `@profile(airborne)` | effects, lengths and limits are all given |
 | `@peak(90%, at: 4096)` | `wyvec peak` measures it and fails below 90 % of what the machine can do |
 | `@product(require)`, `@outer(require)`, `@transpose(require)`, `@scan(require)` | the loop is one of a known shape and runs in a known way |
