@@ -31,6 +31,40 @@ Array<int> *xs = @[1, 2];
 xs[0] = 3;
 ```
 
+   `[xs objectAtIndex:i]` is `xs[i]`, `xs.firstObject` is `xs[0]`, and `xs.lastObject` is the one at `xs.count - 1`. There is no `nil` in an
+   array, so the last two stop the program if it is empty. `[xs containsObject:e]` says if there is an equal
+   number or text. Structs cannot be looked for.
+
+   `[xs insertObject:e atIndex:i]` puts `e` at `i`, and what was there and after it moves up by one; `i` can be `xs.count`.
+   `[xs removeObjectAtIndex:i]` takes one out, and what comes after moves down. `[xs replaceObjectAtIndex:i withObject:e]` is `xs[i] = e`.
+   `[xs removeObject:e]` takes out all that are equal to `e`, and `[xs exchangeObjectAtIndex:i withObjectAtIndex:j]` changes the places of two.
+   A place past these stops the program. Arrays of arrays have none of this paragraph. *Open.*
+
+```wyve body
+MutableArray<String *> *xs = [MutableArray array];
+[xs addObject:@"b"];
+[xs insertObject:@"a" atIndex:0];
+[xs insertObject:@"d" atIndex:xs.count];
+[xs replaceObjectAtIndex:1 withObject:xs.lastObject];
+[xs removeObjectAtIndex:2];
+xs[0] = @"c";
+Log(@"%@ %@ %d %d", xs.firstObject, xs.lastObject, [xs containsObject:@"a"], [xs containsObject:@"c"]);
+```
+
+```output
+c d 0 1
+```
+
+```wyve body stops
+MutableArray<int> *xs = [@[1, 2] mutableCopy];
+[xs removeObjectAtIndex:2];
+```
+
+```wyve body reject="does not change"
+Array<int> *xs = @[1, 2];
+[xs removeObjectAtIndex:0];
+```
+
 4. To store a struct or a text copies it. What is changed later outside of the array is not changed in it.
 
 ```wyve

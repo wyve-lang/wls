@@ -131,7 +131,7 @@ no. 7 2
 ```
 
 11. A property can be a `MutableArray<T> *`, with the same `T`. It is empty at first, and changed where it is: `x.xs[i] = e`, `addObject:`,
-    `addObjectsFromArray:`, `removeLastObject`, `removeAllObjects`. What it is given is copied, as in 5.6.
+    `addObjectsFromArray:`, `insertObject:atIndex:`, `removeObjectAtIndex:`, `replaceObjectAtIndex:withObject:`, `removeLastObject`, `removeAllObjects`. What it is given is copied, as in 5.6.
 12. Each struct has an array of its own. Whatever makes a copy of a struct makes one of its arrays: a declaration, an assignment, `addObject:`,
     an argument, what a method returns, what a block keeps. A compiler may leave a copy out where no program can tell.
 
