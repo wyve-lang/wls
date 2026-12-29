@@ -41,6 +41,17 @@ Byte b = (Byte)many;
 Log(@"%d", (int)b);
 ```
 
+`float` and `double` have no such limit: they go on with `inf` and `nan`, as IEEE 754 says.
+
+```wyve body
+double zero = 0;
+Log(@"%f %f", 1.0 / zero, zero / zero);
+```
+
+```output
+inf nan
+```
+
 4. A number that stands in the text and does not fit is an error when compiling.
 
 ```wyve body reject="does not fit `Byte`"

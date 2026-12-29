@@ -31,7 +31,7 @@ int main(void) {
 }
 ```
 
-```wyve body reject="error"
+```wyve body reject="found `@selector`"
 SEL one = @selector(length);
 ```
 
@@ -101,7 +101,7 @@ Array<int> *numbers = @[1, 2, 3];
 for (int x in numbers) { Log(@"%d", x); }
 ```
 
-```wyve body reject="error"
+```wyve body reject="there are no exceptions"
 @try { } @finally { }
 ```
 
@@ -117,8 +117,8 @@ Log(@"%d", ages[@"ann"]);
 
 ## 8. Blocks
 
-**Same**: block variables, blocks as arguments, `__block`. **Other**: a block is no object, and each place that is given one is
-compiled for it. **None**: storing or returning a block.
+**Same**: block variables, blocks as arguments. **Other**: a block is no object, and each place that is given one is
+compiled for it. **None**: `__block`, and storing or returning a block.
 
 ```wyve body
 int (^add)(int, int) = ^(int a, int b) { return a + b; };
