@@ -123,3 +123,62 @@ int main(void) {
     return 0;
 }
 ```
+
+11. A property can be a `MutableArray<T> *`, with the same `T`. It is empty at first, and changed where it is: `x.xs[i] = e`, `addObject:`,
+    `addObjectsFromArray:`, `removeLastObject`, `removeAllObjects`. What it is given is copied, as in 5.6.
+12. Each struct has an array of its own. Whatever makes a copy of a struct makes one of its arrays: a declaration, an assignment, `addObject:`,
+    an argument, what a method returns, what a block keeps. A compiler may leave a copy out where no program can tell.
+
+```wyve
+@interface Player : Struct
+@property MutableArray<int> *items;
+- (int)against:(Player)other;
+@end
+@implementation Player
+- (int)against:(Player)other { _items[0] = 100; return other.items[0]; }
+@end
+int main(void) {
+    Player a = [Player new];
+    [a.items addObject:3];
+    Player b = a;
+    [b.items addObject:4];
+    b.items[0] = 9;
+    MutableArray<Player> *all = [MutableArray array];
+    [all addObject:a];
+    all[0].items[0] += 1;
+    Print(@"%zu %d %d %d ", a.items.count, a.items[0], b.items[0], all[0].items[0]);
+    Log(@"%d %d", [a against:a], a.items[0]);
+    return 0;
+}
+```
+
+```output
+1 3 9 4 3 100
+```
+
+13. `MutableArray<T> *xs = p.xs;` is `p.xs` by another name, as long as `p` is there, and `p.xs` cannot be given another array while it is. `Array<T> *xs = p.xs;`
+    is what `p.xs` has then, and does not change with it. `for (T x in p.xs)` goes through what is there when it begins.
+
+```wyve
+@interface Player : Struct
+@property MutableArray<int> *items;
+@end
+@implementation Player
+@end
+int main(void) {
+    Player p = [Player new];
+    MutableArray<int> *items = p.items;
+    Array<int> *before = p.items;
+    [items addObject:1];
+    [items addObject:2];
+    for (int x in p.items) { [items addObject:x * 10]; }
+    Log(@"%zu %zu %d", before.count, p.items.count, p.items[3]);
+    return 0;
+}
+```
+
+```output
+0 4 20
+```
+
+14. `[p.xs sort]`, and `p.xs` as an argument where a method takes a `MutableArray`, are not there: `mutableCopy` makes a copy that can be put back. *Open.*
