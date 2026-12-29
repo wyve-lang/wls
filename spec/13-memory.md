@@ -49,6 +49,27 @@ Log(@"%d", all);
 2890
 ```
 
-6. A struct owns the arrays in its properties. One that is given to it takes the place of the old one, so a loop that replaces it needs no
-   more memory than for the longest. An `Array` that is `strong` (5.15) stays until the pool closes, and so does a text, for now. *Open.*
+6. A struct owns the texts and arrays in its properties. One that is given to it takes the place of the old one, so a loop that replaces it
+   needs no more memory than for the longest. One that is `strong` (5.15) stays until the pool closes.
+
+```wyve
+@interface Player : Struct
+@property String *name;
+@end
+@implementation Player
+@end
+int main(void) {
+    Player a = [Player new];
+    a.name = @"Ann";
+    String *before = a.name;
+    a.name = @"Bea";
+    Log(@"%@ %@", before, a.name);
+    return 0;
+}
+```
+
+```output
+Ann Bea
+```
+
 7. If there is no memory left, the program stops.
