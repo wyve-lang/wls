@@ -108,20 +108,26 @@ int main(void) {
 1 2 3 3 0
 ```
 
-10. What is in the array lies in the pool of the struct, as the texts in it do. A struct from outside of an inner `@autoreleasepool` can be
-    read there, but not be given a new array. *Open.*
+10. What is in the array lies in the pool of the struct, as the texts in it do. That is so too if it is given in an `@autoreleasepool` inside
+    of that one.
 
-```wyve reject="from outside this @autoreleasepool"
+```wyve
 @interface Player : Struct
+@property String *name;
 @property Array<int> *scores;
 @end
 @implementation Player
 @end
 int main(void) {
     Player a = [Player new];
-    @autoreleasepool { a.scores = @[1]; }
+    @autoreleasepool { a.scores = @[1, 2]; a.name = [String stringWithFormat:@"no. %d", 7]; }
+    Log(@"%@ %d", a.name, a.scores[1]);
     return 0;
 }
+```
+
+```output
+no. 7 2
 ```
 
 11. A property can be a `MutableArray<T> *`, with the same `T`. It is empty at first, and changed where it is: `x.xs[i] = e`, `addObject:`,

@@ -13,11 +13,22 @@ String *s = @"";
 @autoreleasepool { s = [@"a" stringByAppendingString:@"b"]; }
 ```
 
-4. An array or a dictionary grows only in the pool that it was made in, and in methods that are called there. *Open.*
+4. An array or a dictionary belongs to the pool that it was made in, wherever it grows. What it is given in a pool inside of that stays when
+   the inner pool closes, however it is left.
 
-```wyve body reject="can only grow in the pool it is from"
+```wyve body
 MutableArray<int> *xs = [MutableArray array];
-@autoreleasepool { [xs addObject:1]; }
+for (int i = 0; i < 100; i++) {
+    @autoreleasepool {
+        [xs addObject:i * i];
+        if (i == 50) { break; }
+    }
+}
+Log(@"%zu %d", xs.count, xs[50]);
+```
+
+```output
+51 2500
 ```
 
 5. What is taken out of an array or a dictionary is free when the pool closes, and not before. A program that runs for long opens a pool in
