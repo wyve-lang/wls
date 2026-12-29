@@ -49,4 +49,7 @@ Log(@"%d", all);
 2890
 ```
 
-6. If there is no memory left, the program stops.
+6. A struct owns what is in its properties. A `MutableArray` that is given to one takes the place of the old one, so a loop that replaces
+   it needs no more memory than for the longest. For texts and an `Array` that is so in time: now the old one stays until the pool closes.
+   *Open.*
+7. If there is no memory left, the program stops.
