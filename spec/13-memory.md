@@ -49,7 +49,6 @@ Log(@"%d", all);
 2890
 ```
 
-6. A struct owns what is in its properties. A `MutableArray` that is given to one takes the place of the old one, so a loop that replaces
-   it needs no more memory than for the longest. For texts and an `Array` that is so in time: now the old one stays until the pool closes.
-   *Open.*
+6. A struct owns the arrays in its properties. One that is given to it takes the place of the old one, so a loop that replaces it needs no
+   more memory than for the longest. An `Array` that is `strong` (5.15) stays until the pool closes, and so does a text, for now. *Open.*
 7. If there is no memory left, the program stops.

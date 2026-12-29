@@ -62,8 +62,8 @@ int main(void) { return 0; }
 
 ## 4. Properties
 
-**Same**: `@property`, `readonly`, `copy` of a string, `nonatomic`, `@synthesize`, `_name` in the class. **Other**: `strong` and
-`assign` are read and change nothing. **None**: `weak`, `atomic`, `@dynamic`, properties of the class.
+**Same**: `@property`, `readonly`, `copy` and `strong` of a string or an array, `nonatomic`, `@synthesize`, `_name` in the class.
+**Other**: without either it is `copy`; a `MutableArray` cannot be `strong`; `assign` is read and changes nothing. **None**: `weak`, `atomic`, `@dynamic`, properties of the class.
 
 ```wyve
 @interface Account : Struct

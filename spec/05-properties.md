@@ -31,7 +31,7 @@ int main(void) { Account a = {5}; [a add:3]; Log(@"%d", a.balance); return 0; }
 int main(void) { Account a = {5}; a.balance = 9; return 0; }
 ```
 
-4. These are read and change nothing: `nonatomic`, `readwrite`, `assign`, `strong` and `copy` of a text or an array, `nonnull`, `nullable`, and
+4. These are read and change nothing: `nonatomic`, `readwrite`, `assign`, `nonnull`, `nullable`, and
    `@synthesize name;`.
 5. `weak` and `atomic` are refused: nothing is held, and no struct is shared.
 
@@ -188,3 +188,38 @@ int main(void) {
 ```
 
 14. `[p.xs sort]`, and `p.xs` as an argument where a method takes a `MutableArray`, are not there: `mutableCopy` makes a copy that can be put back. *Open.*
+15. A text or an array can be `copy` or `strong`, and is `copy` without either. With `copy` each struct has its own. With `strong` a copy of
+    the struct has the same one, which makes that copy cheap; one that was replaced is in memory until the pool closes. No program prints
+    anything else for it. A `MutableArray` cannot be `strong`: one struct would change with another.
+
+```wyve reject="one array in two structs"
+@interface Player : Struct
+@property (strong) MutableArray<int> *items;
+@end
+@implementation Player
+@end
+int main(void) { return 0; }
+```
+
+```wyve
+@interface Player : Struct
+@property (copy) Array<int> *scores;
+@property (strong) Array<int> *levels;
+@end
+@implementation Player
+@end
+int main(void) {
+    Player a = [Player new];
+    a.scores = @[1, 2];
+    a.levels = @[3];
+    Player b = a;
+    b.scores = @[4];
+    b.levels = @[5, 6];
+    Log(@"%d %d %d %d", a.scores[0], a.levels[0], b.scores[0], b.levels[1]);
+    return 0;
+}
+```
+
+```output
+1 3 4 6
+```
