@@ -33,11 +33,14 @@ Log(@"%@", [a substringFrom:2 length:5]);
 
 | Method | Gives |
 |---|---|
-| `isEqualToString:`, `hasPrefix:`, `hasSuffix:` | `BOOL` |
+| `isEqualToString:`, `hasPrefix:`, `hasSuffix:`, `containsString:` | `BOOL`; "" is in every text |
+| `characterAtIndex:` | the byte `s[i]` |
 | `compare:` | `int` |
 | `indexOf:` a byte, `indexOfString:` | where the first one is, or the length if there is none |
 | `substringFrom:length:`, `substringFromIndex:`, `substringToIndex:`, `stringByTrimmingWhitespace` | a part |
 | `stringByAppendingString:` | a new text |
+| `stringByReplacingOccurrencesOfString:withString:` | a new text; "" is found nowhere |
+| `uppercaseString`, `lowercaseString` | a new text, with the letters of ASCII changed and no others |
 | `componentsSeparatedByString:` | the parts, for a `MutableArray<String *> *` |
 | `intValue`, `doubleValue` | the number that it begins with, or 0 if there is none |
 
@@ -49,6 +52,14 @@ Log(@"%zu %@ %d %zu", at, [s substringFromIndex:at + 1], [@"42nd" intValue], [s 
 
 ```output
 4 Ann 42 8
+```
+
+```wyve body
+Log(@"%@ %@", [@"a-b-c" stringByReplacingOccurrencesOfString:@"-" withString:@", "], [@"Été 7" lowercaseString]);
+```
+
+```output
+a, b, c Été 7
 ```
 
 A number from `intValue` that does not fit an `int` stops the program.
