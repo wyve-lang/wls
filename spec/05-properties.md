@@ -434,3 +434,43 @@ int main(void) {
     return 0;
 }
 ```
+
+27. What is several arrays down is written with a subscript for each: `v[0].rows[1].items[2]`. There it is read, given a value, changed by messages and
+    gone through by loops, as in one array, and nothing on the way is copied. A dictionary on the way has its key there. Each subscript is checked.
+28. `lastObject` and `firstObject` can stand on the way. They are of what comes right before them: `p.rows.lastObject[0]` is in the last row, and
+    `p.rows[0].lastObject` at the end of the first.
+
+```wyve
+@interface Row : Struct
+@property MutableArray<int> *items;
+@end
+@implementation Row
+@end
+@interface Page : Struct
+@property MutableArray<Row> *rows;
+@property MutableArray<MutableArray<int> *> *cells;
+@end
+@implementation Page
+@end
+int main(void) {
+    Row r = [Row new];
+    [r.items addObject:1];
+    [r.items addObject:2];
+    Page p = [Page new];
+    [p.rows addObject:r];
+    [p.cells addObject:@[3, 4]];
+    [p.cells addObject:@[5, 6]];
+    MutableArray<Page> *v = [MutableArray array];
+    [v addObject:p];
+    v[0].rows[0].items[1] += 5;
+    [v[0].rows[0].items addObject:8];
+    [v[0].rows[0].items removeObjectAtIndex:0];
+    for (int x in v[0].rows[0].items) { Print(@"%d ", x); }
+    Log(@"%d %d %lu", v[0].cells.lastObject[0], v[0].cells[0].lastObject, p.rows[0].items.count);
+    return 0;
+}
+```
+
+```output
+7 8 5 4 2
+```

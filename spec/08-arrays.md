@@ -168,7 +168,8 @@ Log(@"%d", cells[0][j]);
 11. In `MutableArray<Array<T> *> *rows` a row can be added, replaced and taken out, but not changed. To add one copies it.
     `Array<T> *row = rows[i];` is the row as it is then, whatever happens to `rows`.
 12. In `MutableArray<MutableArray<T> *> *rows` the rows change as well. There `MutableArray<T> *row = rows[i];` is the same row as `rows[i]`, and
-    while it has its name no rows can be taken out or replaced. `T` cannot be a text. *Open.*
+    while it has its name no rows can be taken out or replaced. If `T` is a text, a name for a row keeps what is there then, and the variable of a
+    loop is the row in the array.
 
 ```wyve body
 MutableArray<Array<int> *> *rows = [MutableArray array];
@@ -187,4 +188,17 @@ Log(@"%zu %zu %d %zu", old.count, rows[0].count, rows[0][2], row.count);
 2 3 9 2
 ```
 
-13. There are no arrays of arrays of arrays. *Open.*
+```wyve body
+MutableArray<MutableArray<String *> *> *lines = [MutableArray array];
+[lines addObject:@[@"a", @"b"]];
+[lines[0] addObject:@"c"];
+MutableArray<String *> *kept = lines[0];
+for (MutableArray<String *> *line in lines) { [line addObject:@"d"]; }
+Log(@"%lu %lu", kept.count, lines[0].count);
+```
+
+```output
+3 4
+```
+
+13. There are no arrays of arrays of arrays. *Open.* Arrays of structs that have arrays can be as deep as one likes: 5.27.
