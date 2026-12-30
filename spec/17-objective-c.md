@@ -52,12 +52,36 @@ int main(void) { return 0; }
 
 ## 3. Protocols
 
-**None**: as every call is known when compiling, there is nothing for a protocol to say.
+**Same**: `@protocol`, `<Moving>` behind the type that a class is built on, `id<Moving>` as the type of a parameter, protocols that take in others.
+**Other**: the method is there once for each type that it is called with, so nothing is looked up when it runs. The argument is a value like any other, and is not changed. **None**: a variable, a property or an
+array of `id<Moving>`, `@optional`, and `+` methods in a protocol.
 
-```wyve reject="there is no `@protocol`"
+```wyve
 @protocol Moving
+- (int)step;
 @end
-int main(void) { return 0; }
+@interface Ball : Struct <Moving>
+@property int x;
+@end
+@implementation Ball
+- (int)step { return self.x + 2; }
+@end
+@interface Game
++ (int)run:(id<Moving>)one;
+@end
+@implementation Game
++ (int)run:(id<Moving>)one { return [one step] + [one step]; }
+@end
+int main(void) {
+    Ball b = [Ball new];
+    b.x = 1;
+    Log(@"%d", [Game run:b]);
+    return 0;
+}
+```
+
+```output
+6
 ```
 
 ## 4. Properties

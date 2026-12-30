@@ -395,7 +395,30 @@ int main(void) {
 5
 ```
 
-25. Where a `MutableDictionary` is taken, and for another name, it has to be a copy: `[p.d mutableCopy]`.
+25. The keys of a dictionary that is a property can be whole numbers as well: `MutableDictionary<int, String *> *`. `for (int k in p.d)` goes through
+    them.
+
+```wyve
+@interface Log2 : Struct
+@property MutableDictionary<int, String *> *lines;
+@end
+@implementation Log2
+@end
+int main(void) {
+    Log2 a = [Log2 new];
+    a.lines[7] = @"seven";
+    a.lines[-1] = @"less";
+    for (int k in a.lines) { Print(@"%d %@, ", k, a.lines[k]); }
+    Log(@"%zu", a.lines.count);
+    return 0;
+}
+```
+
+```output
+7 seven, -1 less, 2
+```
+
+26. Where a `MutableDictionary` is taken, and for another name, it has to be a copy: `[p.d mutableCopy]`.
 
 ```wyve reject="as an argument"
 @interface Team : Struct

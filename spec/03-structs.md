@@ -24,7 +24,7 @@ int main(void) {
 1 9 0 5
 ```
 
-4. A struct can hold another, texts, and arrays of numbers or structs (5.6, 5.11). It can hold no dictionary or block. *Open.*
+4. A struct can hold another, texts, arrays and dictionaries (5.6, 5.11, 5.16). It can hold no block. *Open.*
 
 ```wyve
 typedef struct { int x; } Ball;
