@@ -338,19 +338,76 @@ Ann 0 Bob 1
 int main(void) { Node n = [Node new]; return n.k; }
 ```
 
-21. A dictionary that is a property is no argument, and has no other name without a copy. An array of arrays cannot be a property. *Open.*
+21. `for (T x in p.balls[i].xs)` goes through an array in an element. It sees the array as it is when the loop begins.
+
+22. An array of arrays can be a property, two deep. Each struct has rows of its own, and a row that is added is copied. `p.rows[i]` is an array like
+    any other, and `p.rows[i][j]` an element of it.
+
+```wyve
+@interface Grid : Struct
+@property MutableArray<MutableArray<int> *> *rows;
+@end
+@implementation Grid
+@end
+int main(void) {
+    Grid a = [Grid new];
+    [a.rows addObject:@[1, 2]];
+    [a.rows addObject:@[3]];
+    Grid b = a;
+    b.rows[0][1] = 9;
+    [b.rows[1] addObject:4];
+    for (Array<int> *row in b.rows) { for (int x in row) { Print(@"%d ", x); } }
+    Log(@"%d %lu", a.rows[0][1], a.rows[1].count);
+    return 0;
+}
+```
+
+```output
+1 9 3 4 2 1
+```
+
+23. All rows at once are no argument and have no other name. *Open.*
+
+24. A dictionary that is a property can be passed where a `Dictionary` is taken. The method sees it as it is, and nothing is copied.
+
+```wyve
+@interface Team : Struct
+@property MutableDictionary<String *, int> *wins;
+@end
+@implementation Team
+@end
+@interface Count
++ (int)all:(Dictionary<String *, int> *)d;
+@end
+@implementation Count
++ (int)all:(Dictionary<String *, int> *)d { int n = 0; for (int v in d.allValues) { n += v; } return n; }
+@end
+int main(void) {
+    Team a = [Team new];
+    a.wins[@"Ann"] = 2;
+    a.wins[@"Bob"] = 3;
+    Log(@"%d", [Count all:a.wins]);
+    return 0;
+}
+```
+
+```output
+5
+```
+
+25. Where a `MutableDictionary` is taken, and for another name, it has to be a copy: `[p.d mutableCopy]`.
 
 ```wyve reject="as an argument"
 @interface Team : Struct
 @property MutableDictionary<String *, int> *wins;
-+ (UInteger)count:(MutableDictionary<String *, int> *)d;
++ (void)clear:(MutableDictionary<String *, int> *)d;
 @end
 @implementation Team
-+ (UInteger)count:(MutableDictionary<String *, int> *)d { return d.count; }
++ (void)clear:(MutableDictionary<String *, int> *)d { [d removeAllObjects]; }
 @end
 int main(void) {
     Team a = [Team new];
-    Log(@"%lu", [Team count:a.wins]);
+    [Team clear:a.wins];
     return 0;
 }
 ```
