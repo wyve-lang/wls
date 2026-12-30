@@ -35,7 +35,7 @@ int main(void) { Account a = {5}; a.balance = 9; return 0; }
    `@synthesize name;`.
 5. `weak` and `atomic` are refused: nothing is held, and no struct is shared.
 
-```wyve reject="has no meaning here"
+```wyve reject="nothing for `weak` to do"
 @interface Account : Struct
 @property (weak) String *owner;
 @end
@@ -224,7 +224,7 @@ int main(void) {
 1 3 4 6
 ```
 
-16. A dictionary can be a property, of numbers, texts, or structs that have only numbers. It is empty at first. A copy of the struct has a
+16. A dictionary can be a property, of numbers, texts, or structs. It is empty at first. A copy of the struct has a
     dictionary of its own. `p.d = e` copies what is in `e`, and so does `[p.d mutableCopy]`.
 
 ```wyve
@@ -268,8 +268,77 @@ int main(void) {
 }
 ```
 
-18. A dictionary that is a property is no argument, and has no other name without a copy. Structs with texts, arrays or structs in them cannot be
-    in an array or a dictionary that is a property, and an array of texts or of arrays cannot be a property. *Open.*
+18. An array of texts can be a property. It is empty at first, a copy of the struct has an array of its own, and `p.names = xs` copies what is
+    in `xs`. As an argument it is a copy.
+
+```wyve
+@interface Team : Struct
+@property MutableArray<String *> *names;
++ (UInteger)letters:(Array<String *> *)all;
+@end
+@implementation Team
++ (UInteger)letters:(Array<String *> *)all { UInteger n = 0; for (String *s in all) { n += s.length; } return n; }
+@end
+int main(void) {
+    Team a = [Team new];
+    a.names = @[@"Ann", @"Bob"];
+    Team b = a;
+    b.names[0] = @"Cy";
+    [b.names addObject:@"Di"];
+    Log(@"%@ %@ %lu %lu", a.names[0], b.names[0], a.names.count, [Team letters:b.names]);
+    return 0;
+}
+```
+
+```output
+Ann Cy 2 7
+```
+
+19. The structs in an array or a dictionary that is a property can have texts, arrays and dictionaries themselves, to any depth. Each struct has
+    its own.
+
+```wyve
+@interface Player : Struct
+@property String *name;
+@property MutableArray<int> *items;
+@end
+@implementation Player
+@end
+@interface Team : Struct
+@property MutableArray<Player> *players;
+@end
+@implementation Team
+@end
+int main(void) {
+    Player p = [Player new];
+    p.name = @"Ann";
+    Team a = [Team new];
+    [a.players addObject:p];
+    Team b = a;
+    b.players[0].name = @"Bob";
+    [b.players[0].items addObject:3];
+    Log(@"%@ %lu %@ %lu", a.players[0].name, a.players[0].items.count, b.players[0].name, b.players[0].items.count);
+    return 0;
+}
+```
+
+```output
+Ann 0 Bob 1
+```
+
+20. A struct cannot have an array, or a dictionary, of its own kind.
+
+```wyve reject="which has"
+@interface Node : Struct
+@property int k;
+@property MutableArray<Node> *below;
+@end
+@implementation Node
+@end
+int main(void) { Node n = [Node new]; return n.k; }
+```
+
+21. A dictionary that is a property is no argument, and has no other name without a copy. An array of arrays cannot be a property. *Open.*
 
 ```wyve reject="as an argument"
 @interface Team : Struct

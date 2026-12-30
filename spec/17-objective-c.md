@@ -137,7 +137,7 @@ Log(@"%d", add(3, 4));
 
 **None**: there is nothing to count. A value lives as long as its variable, and what grows as long as the pool around it.
 
-```wyve body reject="no kernel or function `retain`"
+```wyve body reject="there is no `retain`"
 String *s = [@"a" retain];
 ```
 
