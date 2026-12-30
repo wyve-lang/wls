@@ -187,7 +187,38 @@ int main(void) {
 0 4 20
 ```
 
-14. `[p.xs sort]`, and `p.xs` as an argument where a method takes a `MutableArray`, are not there: `mutableCopy` makes a copy that can be put back. *Open.*
+14. `[p.xs sort]` and `sortUsingComparator:` put the array in order where it is. `p.xs` can be passed where a method takes a `MutableArray`, also from an element
+    or a dictionary: what the method does is done to the array in the struct.
+
+```wyve
+@interface Bag : Struct
+@property MutableArray<int> *xs;
+@end
+@implementation Bag
+@end
+@interface Fill
++ (void)add:(int)v to:(MutableArray<int> *)xs;
+@end
+@implementation Fill
++ (void)add:(int)v to:(MutableArray<int> *)xs { [xs addObject:v]; }
+@end
+int main(void) {
+    Bag b = [Bag new];
+    [Fill add:5 to:b.xs];
+    [Fill add:3 to:b.xs];
+    MutableArray<Bag> *bags = [MutableArray array];
+    [bags addObject:b];
+    [Fill add:1 to:bags[0].xs];
+    [bags[0].xs sort];
+    Log(@"%lu %d %lu", b.xs.count, bags[0].xs[0], bags[0].xs.count);
+    return 0;
+}
+```
+
+```output
+2 1 3
+```
+
 15. A text or an array can be `copy` or `strong`, and is `copy` without either. With `copy` each struct has its own. With `strong` a copy of
     the struct has the same one, which makes that copy cheap; one that was replaced is in memory until the pool closes. No program prints
     anything else for it. A `MutableArray` cannot be `strong`: one struct would change with another.
@@ -473,4 +504,48 @@ int main(void) {
 
 ```output
 7 8 5 4 2
+```
+
+29. `MutableArray<T> *r = v[i].xs;` is another name for the array that is there, with `i` as it is then, and so is the variable of `for (MutableArray<T> *r in p.rows)`
+    for each row. While it has that name nothing on the way may be replaced or taken out. If `T` is a text there is no such name. *Open.*
+
+```wyve
+@interface Bag : Struct
+@property MutableArray<int> *xs;
+@property MutableArray<MutableArray<int> *> *rows;
+@end
+@implementation Bag
+@end
+int main(void) {
+    Bag b = [Bag new];
+    [b.rows addObject:@[1]];
+    [b.rows addObject:@[2, 3]];
+    MutableArray<Bag> *v = [MutableArray array];
+    [v addObject:b];
+    MutableArray<int> *r = v[0].xs;
+    [r addObject:7];
+    for (MutableArray<int> *row in b.rows) { [row addObject:0]; }
+    Log(@"%d %lu", v[0].xs[0], b.rows[1].count);
+    return 0;
+}
+```
+
+```output
+7 3
+```
+
+```wyve reject="taken out further down"
+@interface Bag : Struct
+@property MutableArray<MutableArray<int> *> *rows;
+@end
+@implementation Bag
+@end
+int main(void) {
+    Bag b = [Bag new];
+    [b.rows addObject:@[1]];
+    MutableArray<int> *r = b.rows[0];
+    [b.rows removeObjectAtIndex:0];
+    [r addObject:2];
+    return 0;
+}
 ```

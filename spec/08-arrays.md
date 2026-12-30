@@ -201,4 +201,19 @@ Log(@"%lu %lu", kept.count, lines[0].count);
 3 4
 ```
 
-13. There are no arrays of arrays of arrays. *Open.* Arrays of structs that have arrays can be as deep as one likes: 5.27.
+13. Arrays can be three deep. `cube[i]` is an array of arrays, and has what 8.12 says; `Array<Array<T> *> *plane = cube[i];` has what is there then. There are
+    none that are deeper. *Open.* Arrays of structs that have arrays can be as deep as one likes: 5.27.
+
+```wyve body
+MutableArray<MutableArray<MutableArray<int> *> *> *cube = [MutableArray array];
+[cube addObject:@[@[1, 2], @[3]]];
+[cube[0][1] addObject:4];
+cube[0][0][1] += 5;
+int sum = 0;
+for (Array<Array<int> *> *plane in cube) { for (Array<int> *row in plane) { for (int x in row) { sum += x; } } }
+Log(@"%d %d %lu", sum, cube[0][0][1], cube[0][1].count);
+```
+
+```output
+15 7 2
+```
